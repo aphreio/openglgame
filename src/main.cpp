@@ -1,117 +1,118 @@
-#define GLFW_INCLUDE_NONE
-#include "GLFW/glfw3.h"
-#include "glad/gl.h"
-
 #include <cstdio>
+#include <cmath>
+#include <cstddef>
 #include <cstdlib>
+#include <iostream>
+#include "glad/gl.h"
+#include "GLFW/glfw3.h"
 
+#include "../HeaderFiles/shaderClass.h"
+#include "../HeaderFiles/VAO.h"
+#include "../HeaderFiles/VBO.h"
+#include "../HeaderFiles/EBO.h"
 
 
 void error_callback(int error, const char* description) {
     fprintf(stderr, "Error: %s\n", description);
 }
 
+// Vertices coordinates
+GLfloat vertices[] =
+{
+    -0.5f, -0.5f * float(sqrt(3)) / 3, 0.0f, // Lower left corner
+     0.5f, -0.5f * float(sqrt(3)) / 3, 0.0f, // Lower right corner
+     0.0f,  0.5f * float(sqrt(3)) * 2 / 3, 0.0f,  // Upper corner
+    -0.5f / 2, 0.5f * float(sqrt(3)) / 6, 0.0f, // Inner left
+     0.5f / 2, 0.5f * float(sqrt(3)) / 6, 0.0f, // Inner right
+     0.0f, -0.5f * float(sqrt(3)) / 3, 0.0f // Inner down
+};
 
-
-static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
-    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
-        glfwSetWindowShouldClose(window, GLFW_TRUE);
-    }
-}
-
-
+GLuint indices[] =
+	{
+		0, 3, 5, // Lower left triangle
+		3, 2, 4, // Upper triangle
+		5, 4, 1 // Lower right triangle
+	};
 
 int main() {
 
     glfwSetErrorCallback(error_callback);
 
+    // Initialize GLFW
     if (!glfwInit()) {
-        //Initialization failed
         exit(EXIT_FAILURE);
     }
 
+    // Tell what version of OpenGl we are using
+    // Using 4.6
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+    // Tell GLFW we are using CORE PROFILE
+    // So that means we only have mondern functions
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    GLFWwindow* window = glfwCreateWindow(640, 480, "OpenGL Game", NULL, NULL);
-
-    if (!window) {
-        // Window or OpenGL context creation failed
+    // Create GLFWwindow object of 800 by 800 pixels
+    GLFWwindow* window = glfwCreateWindow(800, 800, "OpenGL Voxel Game", NULL, NULL);
+    // Error check if window fails to be created
+    if (window == NULL) {
+        std::cout << "Failed to create GLFW window" << std::endl;
         glfwTerminate();
-        exit(EXIT_FAILURE);
+        return -1;
     }
-
-    glfwSetKeyCallback(window, key_callback);
-
+    // Intoduce the window into the current context
     glfwMakeContextCurrent(window);
+
+    // Load GLAD so it configures OpenGl
     gladLoadGL(glfwGetProcAddress);
-    glfwSwapInterval(1);
 
+    // Specify the viewport of OpenGL in the window
+    // In the case the viewport goes from x=0, y=0, to x=800, y=800
+    glViewport(0, 0, 800, 800);
 
-    float points[] = {
-        0.0f, 0.5f, 0.0f, // x,y,z of first point
-        0.5f, -0.5f, 0.0f, // x,y,z of second point
-        -0.5f, -0.5f, 0.0f // x,y,z of third point
-    };
+    Shader shaderProgram(SHADER_DIR "default.vert", SHADER_DIR "default.frag");
 
+    VAO VAO1;
+    VAO1.Bind();
 
-    GLuint vbo = 0;
-    glGenBuffers(1, &vbo );
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, 9 * sizeof(float), points, GL_STATIC_DRAW);
+    VBO VBO1(vertices, sizeof(vertices));
+    EBO EBO1(indices, sizeof(indices));
 
-    GLuint vao = 0;
-    glGenVertexArrays(1, &vao);
-    glBindVertexArray(vao);
-    glEnableVertexAttribArray(0);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+    VAO1.LinkVBO(VBO1, 0);
+    VAO1.Unbind();
+    VBO1.Unbind();
+    EBO1.Unbind();
 
+    // Set the background color
+    glClearColor(0.07f, 0.13f, 0.17f, 1.0f);
+    // Clearn the back buffer and assign the new color to it
+    glClear(GL_COLOR_BUFFER_BIT);
+    // Swap the back buffer with the font buffer
+    glfwSwapBuffers(window);
 
-    const char* vertex_shader =
-        "#version 410 core\n"
-        "in vec3 vp;"
-        "void main() {"
-        "   gl_Position = vec4(vp, 1.0);"
-        "}";
-
-    const char* fragment_shader =
-        "#version 410 core\n"
-        "out vec4 frag_colour;"
-        "void main() {"
-        "   frag_colour = vec4(0.5, 0.0, 0.5, 1.0);"
-        "}";
-
-
-    GLuint vs = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vs, 1, &vertex_shader, NULL);
-    glCompileShader(vs );
-    GLuint fs = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fs, 1, &fragment_shader, NULL);
-    glCompileShader(fs);
-
-    GLuint shader_program = glCreateProgram();
-    glAttachShader(shader_program, fs);
-    glAttachShader(shader_program, vs);
-    glLinkProgram(shader_program);
-
+    // The main window loop
     while (!glfwWindowShouldClose(window)) {
-        glfwPollEvents();
-
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        glUseProgram(shader_program);
-        glBindVertexArray(vao);
-
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-
+        glClearColor(0.07f, 0.13f, 0.17f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        // Bind the VAO so OpenGL knows to use it
+        shaderProgram.Activate();
+        // Bind the VAO so OpenGL knows to use it
+        VAO1.Bind();
+        // Draw the triagle using GL_TRIANGLES
+        glDrawElements(GL_TRIANGLES, 9, GL_UNSIGNED_INT, 0);
+        // Swap the back buffer with the font buffer
         glfwSwapBuffers(window);
+
+        // Take care of all GLFW events
+        glfwPollEvents();
     }
 
+    VAO1.Delete();
+    VBO1.Delete();
+    EBO1.Delete();
+    shaderProgram.Delete();
 
-
+    // Shut everything down
     glfwDestroyWindow(window);
-
     glfwTerminate();
+    return 0;
 }

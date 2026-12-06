@@ -9,7 +9,11 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/aphreio/Projects/OpenGL Game/third_party/glad/src/gl.c" "CMakeFiles/OpenGL_Game.dir/third_party/glad/src/gl.c.o" "gcc" "CMakeFiles/OpenGL_Game.dir/third_party/glad/src/gl.c.o.d"
+  "/home/aphreio/Projects/OpenGL Game/src/EBO.cpp" "CMakeFiles/OpenGL_Game.dir/src/EBO.cpp.o" "gcc" "CMakeFiles/OpenGL_Game.dir/src/EBO.cpp.o.d"
+  "/home/aphreio/Projects/OpenGL Game/src/VAO.cpp" "CMakeFiles/OpenGL_Game.dir/src/VAO.cpp.o" "gcc" "CMakeFiles/OpenGL_Game.dir/src/VAO.cpp.o.d"
+  "/home/aphreio/Projects/OpenGL Game/src/VBO.cpp" "CMakeFiles/OpenGL_Game.dir/src/VBO.cpp.o" "gcc" "CMakeFiles/OpenGL_Game.dir/src/VBO.cpp.o.d"
   "/home/aphreio/Projects/OpenGL Game/src/main.cpp" "CMakeFiles/OpenGL_Game.dir/src/main.cpp.o" "gcc" "CMakeFiles/OpenGL_Game.dir/src/main.cpp.o.d"
+  "/home/aphreio/Projects/OpenGL Game/src/shaderClass.cpp" "CMakeFiles/OpenGL_Game.dir/src/shaderClass.cpp.o" "gcc" "CMakeFiles/OpenGL_Game.dir/src/shaderClass.cpp.o.d"
   "" "OpenGL_Game" "gcc" "CMakeFiles/OpenGL_Game.dir/link.d"
   )
 
